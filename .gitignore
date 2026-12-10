@@ -1,0 +1,21 @@
+# Secrets: never upload these
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+hervenv/
+.venv/
+venv/
+db.sqlite3
+
+# Node
+node_modules/
+dist/
+
+# Editor and system files
+.vscode/
+Thumbs.db
+.DS_Store
