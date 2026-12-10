@@ -1,0 +1,15 @@
+/* HERGUARD App Styles */
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+h1 {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+
+p {
+  font-size: 1.1rem;
+}

@@ -1,0 +1,10 @@
+
+/* HERGUARD - Main Application Styles */
+
+/* The main design system is defined in styles/global.css */
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+}

@@ -1,0 +1,317 @@
+/* =================================
+   HERGUARD - INCIDENT REPORT
+================================= */
+
+.incident-section {
+  padding: 90px 8%;
+  background: #fff9fc;
+}
+
+.incident-heading {
+  max-width: 750px;
+  margin: 0 auto 45px;
+  text-align: center;
+}
+
+.incident-heading .section-label {
+  color: #b45b7d;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.incident-heading h2 {
+  font-size: clamp(30px, 4vw, 44px);
+  color: #54283f;
+  margin: 15px 0;
+}
+
+.incident-heading p {
+  color: #795f6c;
+  line-height: 1.8;
+}
+
+.incident-card {
+  max-width: 900px;
+  margin: auto;
+  padding: 40px;
+  background: #fff;
+  border: 1px solid #f0dce5;
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(103, 48, 73, 0.07);
+}
+
+.incident-form-intro {
+  margin-bottom: 30px;
+}
+
+.incident-form-intro h3 {
+  color: #54283f;
+  font-size: 23px;
+  margin-bottom: 10px;
+}
+
+.incident-form-intro p {
+  color: #806d77;
+  line-height: 1.7;
+}
+
+/* FORM GRID */
+
+.incident-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+
+.incident-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 22px;
+}
+
+.incident-field label {
+  color: #54283f;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.incident-field input,
+.incident-field select,
+.incident-field textarea {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid #e8d4de;
+  border-radius: 10px;
+  background: #fffafd;
+  color: #49333e;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.incident-field input:focus,
+.incident-field select:focus,
+.incident-field textarea:focus {
+  border-color: #c16d91;
+  box-shadow: 0 0 0 3px rgba(193, 109, 145, 0.12);
+}
+
+.incident-field textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+
+.char-count {
+  align-self: flex-end;
+  color: #766879;
+  font-size: 12px;
+}
+
+.description-field {
+  margin-top: 5px;
+}
+
+/* ANONYMOUS REPORTING */
+
+.anonymous-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 25px;
+  color: #654454;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.anonymous-option input {
+  width: 17px;
+  height: 17px;
+  accent-color: #b45b7d;
+}
+
+/* PRIVACY NOTICE */
+
+.incident-privacy {
+  padding: 20px;
+  margin-bottom: 25px;
+  background: #f8f1f5;
+  border-left: 4px solid #bd7895;
+  border-radius: 10px;
+}
+
+.incident-privacy strong {
+  color: #67344e;
+}
+
+.incident-privacy p {
+  margin-top: 8px;
+  color: #806d77;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* EMERGENCY CONTACTS */
+
+.incident-emergency {
+  padding: 25px;
+  margin-bottom: 30px;
+  background: #fff0f1;
+  border: 1px solid #f2c5ca;
+  border-radius: 14px;
+}
+
+.incident-emergency > strong {
+  display: block;
+  color: #a12635;
+  font-size: 19px;
+  margin-bottom: 10px;
+}
+
+.incident-emergency > p {
+  color: #78434a;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.emergency-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 22px 0;
+}
+
+.emergency-call {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  min-height: 100px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid #efc5cb;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #842b3a;
+  transition: all 0.3s ease;
+}
+
+.emergency-call:hover {
+  background: #a12635;
+  color: #fff;
+  border-color: #a12635;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(161, 38, 53, 0.15);
+}
+
+.emergency-call span {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.emergency-call strong {
+  font-size: 28px;
+  letter-spacing: 1px;
+}
+
+.incident-emergency small {
+  color: #7D4A52;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* SUBMIT BUTTON */
+
+.incident-submit {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 10px;
+  background: #a94f75;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.incident-submit:hover {
+  background: #843b5c;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px rgba(132, 59, 92, 0.2);
+}
+
+/* KEYBOARD FOCUS */
+
+.emergency-call:focus-visible,
+.incident-submit:focus-visible {
+  outline: 3px solid #a12635;
+  outline-offset: 3px;
+}
+
+/* SUCCESS MESSAGE */
+
+.incident-success {
+  text-align: center;
+  padding: 35px 15px;
+}
+
+.incident-success h3 {
+  color: #54283f;
+  font-size: 25px;
+  margin-bottom: 15px;
+}
+
+.incident-success p {
+  color: #806d77;
+  line-height: 1.8;
+  margin-bottom: 25px;
+}
+
+.incident-success button {
+  padding: 13px 25px;
+  border: none;
+  border-radius: 9px;
+  background: #a94f75;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .incident-section {
+    padding: 65px 5%;
+  }
+
+  .incident-card {
+    padding: 25px 20px;
+  }
+
+  .emergency-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .incident-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .incident-heading h2 {
+    font-size: 30px;
+  }
+
+  .incident-card {
+    padding: 22px 16px;
+  }
+
+  .incident-emergency {
+    padding: 18px;
+  }
+}
