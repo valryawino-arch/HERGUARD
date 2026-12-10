@@ -141,12 +141,13 @@ class Journey(models.Model):
     )
 
     trusted_contact = models.ForeignKey(
-        "TrustedContact",
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="journeys"
-    )
+    "TrustedContact",
+    on_delete=models.SET_NULL,
+    null=True,
+    blank=True,
+    related_name="journeys",
+    db_constraint=False
+)
 
     start_location = models.CharField(max_length=255)
     destination = models.CharField(max_length=255)
