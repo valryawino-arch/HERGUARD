@@ -1,5 +1,5 @@
-
 import { useState } from "react";
+import L from "leaflet";
 import {
   MapContainer,
   TileLayer,
@@ -73,6 +73,31 @@ const categories = [
   { label: "Police stations", value: "police" },
 ];
 
+// Pins drawn with CSS, so no image files are needed.
+// (Leaflet's default pin images break after the site is built.)
+const makePin = (color) =>
+  L.divIcon({
+    className: "",
+    html: `<span style="
+      display:block;
+      width:22px;
+      height:22px;
+      border-radius:50% 50% 50% 0;
+      background:${color};
+      border:3px solid #fff;
+      box-shadow:0 2px 6px rgba(0,0,0,0.35);
+      transform:rotate(-45deg);
+    "></span>`,
+    iconSize: [22, 22],
+    iconAnchor: [11, 26],
+    popupAnchor: [0, -26],
+  });
+
+const pinIcons = {
+  hospital: makePin("#399B72"), // green, same as the legend
+  police: makePin("#9B78B8"),   // purple, same as the legend
+};
+
 function SafetyMap() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
@@ -133,7 +158,8 @@ function SafetyMap() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search an area or location..."
+              placeholder="Search hospitals or police stations..."
+              aria-label="Search hospitals or police stations"
             />
 
             <button type="button" onClick={clearFilters}>
@@ -209,6 +235,7 @@ function SafetyMap() {
               <Marker
                 key={location.id}
                 position={location.position}
+                icon={pinIcons[location.category]}
               >
                 <Popup>
                   <strong>{location.name}</strong>
