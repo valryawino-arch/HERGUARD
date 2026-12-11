@@ -2264,3 +2264,27 @@ img {
   font-size: 12px;
   color: #777;
 }
+
+
+
+/* ABOUT PHOTO */
+
+.about-photo {
+  margin: 0 0 26px;
+  max-width: 600px;
+}
+
+.about-photo img {
+  width: 100%;
+  height: auto;
+  max-height: 340px;
+  object-fit: cover;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(69, 35, 63, 0.14);
+}
+
+.about-photo figcaption {
+  margin-top: 8px;
+  color: #766879;
+  font-size: 0.78rem;
+}

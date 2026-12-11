@@ -1,3 +1,5 @@
+import busStop from "../assets/bus-stop.jpeg";
+
 function About() {
   return (
     <section className="about-section" id="about">
@@ -13,6 +15,14 @@ function About() {
           But are its women
           moving safely?
         </h2>
+
+        <figure className="about-photo">
+          <img
+            src={busStop}
+            alt="People waiting at a bus stop"
+            loading="lazy"
+          />
+        </figure>
 
         <p>
           From rushing to catch a matatu along Thika Road,
