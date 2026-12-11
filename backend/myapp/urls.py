@@ -4,7 +4,7 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-
+from .routing import WalkingRouteView
 from .views import (
     RegisterView,
     ProfileView,
@@ -42,4 +42,5 @@ urlpatterns = [
 
     path("donations/", DonationView.as_view(), name="donations"),
     path("donations/callback/", MpesaCallbackView.as_view(), name="mpesa-callback"),
+    path("route/", WalkingRouteView.as_view(), name="walking-route"),
 ]

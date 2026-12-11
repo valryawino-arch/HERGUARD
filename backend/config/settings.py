@@ -177,8 +177,9 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ],
 
-    'DEFAULT_THROTTLE_RATES': {
+       'DEFAULT_THROTTLE_RATES': {
         'register': '20/hour',
+        'route': '30/hour',
     },
 }
 

@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import L from "leaflet";
 import {
   MapContainer,
   TileLayer,
   Marker,
   Popup,
+  Polyline,
+  useMap,
+  useMapEvents,
 } from "react-leaflet";
+import api from "../api/api";
 
 // Nairobi emergency support reference points
 const locations = [
@@ -73,6 +77,28 @@ const categories = [
   { label: "Police stations", value: "police" },
 ];
 
+// Same Nairobi box as the backend, so we can warn early.
+const NAIROBI = { minLat: -1.45, maxLat: -1.16, minLng: 36.65, maxLng: 37.1 };
+const NEARBY_METRES = 300;
+
+const insideNairobi = ([lat, lng]) =>
+  lat >= NAIROBI.minLat &&
+  lat <= NAIROBI.maxLat &&
+  lng >= NAIROBI.minLng &&
+  lng <= NAIROBI.maxLng;
+
+// Straight-line distance between two [lat, lng] points, in metres.
+const metresBetween = ([lat1, lng1], [lat2, lng2]) => {
+  const R = 6371000;
+  const toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+};
+
 // Pins drawn with CSS, so no image files are needed.
 // (Leaflet's default pin images break after the site is built.)
 const makePin = (color) =>
@@ -95,12 +121,44 @@ const makePin = (color) =>
 
 const pinIcons = {
   hospital: makePin("#399B72"), // green, same as the legend
-  police: makePin("#9B78B8"),   // purple, same as the legend
+  police: makePin("#9B78B8"), // purple, same as the legend
 };
+
+const startIcon = makePin("#45233F"); // dark plum
+const endIcon = makePin("#E07A5F"); // coral
+
+// Lets the user click the map to choose a point.
+function MapClickPicker({ onPick }) {
+  useMapEvents({
+    click(e) {
+      onPick([e.latlng.lat, e.latlng.lng]);
+    },
+  });
+  return null;
+}
+
+// Zooms the map to fit the route once it arrives.
+function FitToRoute({ path }) {
+  const map = useMap();
+  useEffect(() => {
+    if (path.length > 1) {
+      map.fitBounds(path, { padding: [30, 30] });
+    }
+  }, [path, map]);
+  return null;
+}
 
 function SafetyMap() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
+
+  // Route planner state
+  const [pickMode, setPickMode] = useState(null); // "start" | "end" | null
+  const [start, setStart] = useState(null);
+  const [end, setEnd] = useState(null);
+  const [route, setRoute] = useState(null);
+  const [routeError, setRouteError] = useState("");
+  const [routeLoading, setRouteLoading] = useState(false);
 
   const filteredLocations = locations.filter((location) => {
     const matchesCategory =
@@ -114,6 +172,15 @@ function SafetyMap() {
     return matchesCategory && matchesSearch;
   });
 
+  // Support points within about 300 m of the route
+  const nearbyPoints = route
+    ? locations.filter((loc) =>
+        route.path.some(
+          (point) => metresBetween(point, loc.position) <= NEARBY_METRES
+        )
+      )
+    : [];
+
   const clearFilters = () => {
     setActiveCategory("all");
     setSearch("");
@@ -123,6 +190,99 @@ function SafetyMap() {
     document
       .getElementById("report-incident")
       ?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleMapPick = (point) => {
+    if (!pickMode) return;
+
+    if (!insideNairobi(point)) {
+      setRouteError("Please choose a point inside Nairobi.");
+      return;
+    }
+
+    setRouteError("");
+    setRoute(null);
+
+    if (pickMode === "start") {
+      setStart(point);
+      setPickMode(end ? null : "end");
+    } else {
+      setEnd(point);
+      setPickMode(null);
+    }
+  };
+
+  const useMyLocation = () => {
+    if (!navigator.geolocation) {
+      setRouteError("Your browser can't share your location.");
+      return;
+    }
+
+    setRouteError("");
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const point = [pos.coords.latitude, pos.coords.longitude];
+
+        if (!insideNairobi(point)) {
+          setRouteError(
+            "Your location seems to be outside Nairobi. Choose a start point on the map instead."
+          );
+          return;
+        }
+
+        setStart(point);
+        setRoute(null);
+        setPickMode(end ? null : "end");
+      },
+      () => {
+        setRouteError(
+          "We couldn't get your location. Choose a start point on the map instead."
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  };
+
+  const getRoute = async () => {
+    if (!start || !end) {
+      setRouteError("Choose both a start and an end point first.");
+      return;
+    }
+
+    setRouteLoading(true);
+    setRouteError("");
+    setRoute(null);
+
+    try {
+      const { data } = await api.post("route/", { start, end });
+      setRoute(data);
+    } catch (err) {
+      const status = err.response?.status;
+
+      if (status === 401) {
+        setRouteError("Please log in to get walking directions.");
+      } else if (status === 429) {
+        setRouteError(
+          "You've asked for many routes this hour. Please try again later."
+        );
+      } else {
+        setRouteError(
+          err.response?.data?.detail ||
+            "We couldn't get a route. Check your connection and try again."
+        );
+      }
+    } finally {
+      setRouteLoading(false);
+    }
+  };
+
+  const clearRoute = () => {
+    setStart(null);
+    setEnd(null);
+    setRoute(null);
+    setRouteError("");
+    setPickMode(null);
   };
 
   return (
@@ -139,8 +299,8 @@ function SafetyMap() {
         </h2>
 
         <p>
-          Explore Nairobi and find nearby hospitals and
-          police stations when you need assistance.
+          Explore Nairobi, find nearby hospitals and police
+          stations, and get walking directions between two points.
         </p>
       </div>
 
@@ -183,6 +343,101 @@ function SafetyMap() {
               </button>
             ))}
           </div>
+
+          {/* WALKING ROUTE PLANNER */}
+          <h4>Walking directions</h4>
+
+          <p>
+            {pickMode === "start" && "Click the map to set your start point."}
+            {pickMode === "end" && "Click the map to set your destination."}
+            {!pickMode &&
+              (start && end
+                ? "Both points are set. Get your route below."
+                : "Choose a start point and a destination.")}
+          </p>
+
+          <div className="map-filters">
+            <button
+              type="button"
+              className={pickMode === "start" ? "active" : ""}
+              onClick={() => setPickMode("start")}
+            >
+              {start ? "Change start" : "Choose start on map"}
+            </button>
+
+            <button type="button" onClick={useMyLocation}>
+              Use my location
+            </button>
+
+            <button
+              type="button"
+              className={pickMode === "end" ? "active" : ""}
+              onClick={() => setPickMode("end")}
+            >
+              {end ? "Change destination" : "Choose destination on map"}
+            </button>
+          </div>
+
+          <div className="map-search">
+            <button
+              type="button"
+              onClick={getRoute}
+              disabled={!start || !end || routeLoading}
+            >
+              {routeLoading ? "Finding route..." : "Get walking route"}
+            </button>
+
+            <button type="button" onClick={clearRoute}>
+              Clear route
+            </button>
+          </div>
+
+          <p>
+            <small>
+              Your start and end points are sent to OpenRouteService
+              to calculate the route. We don't save them.
+            </small>
+          </p>
+
+          {routeError && (
+            <p role="alert">
+              <strong>{routeError}</strong>
+            </p>
+          )}
+
+          {route && (
+            <div className="map-legend">
+              <h4>Your walking route</h4>
+
+              <div>
+                {(route.distance_m / 1000).toFixed(1)} km · about{" "}
+                {Math.max(1, Math.round(route.duration_s / 60))} min walk
+              </div>
+
+              <h4>Support points near this route</h4>
+
+              {nearbyPoints.length > 0 ? (
+                nearbyPoints.map((point) => (
+                  <div key={point.id}>
+                    <span
+                      className={`legend-dot ${
+                        point.category === "hospital" ? "safe" : "support"
+                      }`}
+                    ></span>
+                    {point.name}
+                  </div>
+                ))
+              ) : (
+                <div>No listed support points within about 300 m.</div>
+              )}
+
+              <p>
+                Walking directions only. This route is not checked for
+                safety, and nearby support points don't guarantee that
+                the route is safe.
+              </p>
+            </div>
+          )}
 
           <div className="map-legend">
             <h4>Map Information</h4>
@@ -227,9 +482,11 @@ function SafetyMap() {
             className="leaflet-map"
           >
             <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> | Routes &copy; openrouteservice.org'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
+
+            <MapClickPicker onPick={handleMapPick} />
 
             {filteredLocations.map((location) => (
               <Marker
@@ -246,6 +503,28 @@ function SafetyMap() {
                 </Popup>
               </Marker>
             ))}
+
+            {start && (
+              <Marker position={start} icon={startIcon}>
+                <Popup>Start point</Popup>
+              </Marker>
+            )}
+
+            {end && (
+              <Marker position={end} icon={endIcon}>
+                <Popup>Destination</Popup>
+              </Marker>
+            )}
+
+            {route && (
+              <>
+                <Polyline
+                  positions={route.path}
+                  pathOptions={{ color: "#45233F", weight: 5, opacity: 0.8 }}
+                />
+                <FitToRoute path={route.path} />
+              </>
+            )}
           </MapContainer>
 
           {filteredLocations.length === 0 && (
