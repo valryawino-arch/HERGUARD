@@ -1,4 +1,3 @@
-
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -52,7 +51,7 @@ class Incident(models.Model):
 
     location = models.CharField(max_length=255)
     date = models.DateField()
-    time = models.TimeField()
+    time = models.TimeField(null=True, blank=True)
     description = models.TextField()
     anonymous = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
