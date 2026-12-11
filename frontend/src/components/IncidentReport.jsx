@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import "../styles/IncidentReport.css";
 import api from "../api/api";
@@ -110,13 +109,13 @@ function IncidentReport() {
                   <option value="Theft">Theft</option>
                   <option value="Street harassment">Street harassment</option>
                   <option value="Sexual harassment">Sexual harassment</option>
-                  <option value="Assault">Physical assault</option>
+                  <option value="Physical assault">Physical assault</option>
                   <option value="Sexual assault">Sexual assault</option>
-                  <option value="Abduction concern">
+                  <option value="Abduction or attempted abduction">
                     Abduction or attempted abduction
                   </option>
                   <option value="Stalking">Stalking</option>
-                  <option value="Unsafe transport">
+                  <option value="Unsafe transport or commuting">
                     Unsafe transport or commuting
                   </option>
                   <option value="Verbal abuse">Verbal abuse</option>
